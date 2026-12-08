@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEIMURTEX — Скатерти</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: #0a1628;
+      color: #e6eef8;
+      min-height: 100vh;
+    }
+
+    /* Шапка */
+    header {
+      background: linear-gradient(90deg, #0d1f3c, #14315c);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      border-bottom: 1px solid #1c3a66;
+    }
+
+    .logo {
+      color: #7cc7ff;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .logo span { color: #4db8ff; }
+
+    header input {
+      flex: 1;
+      max-width: 500px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: 1px solid #1c3a66;
+      background: #122646;
+      color: #e6eef8;
+      outline: none;
+      font-size: 14px;
+      transition: border 0.15s;
+    }
+
+    header input::placeholder { color: #6a86a8; }
+    header input:focus { border-color: #4db8ff; }
+
+    .cart-icon {
+      margin-left: auto;
+      color: #7cc7ff;
+      font-size: 22px;
+      position: relative;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .cart-icon:hover { color: #4db8ff; }
+
+    .cart-count {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background: #4db8ff;
+      color: #0a1628;
+      font-size: 11px;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    /* Сетка товаров */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #081120;
+      border: 1px solid #142a4a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+      border-color: #244a7a;
+    }
+
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #122646;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4db8ff;
+    }
+
+    .price small {
+      font-size: 13px;
+      font-weight: 400;
+      color: #5a7392;
+      text-decoration: line-through;
+      margin-left: 6px;
+    }
+
+    .name {
+      font-size: 14px;
+      color: #c9d9ec;
+      line-height: 1.3;
+      min-height: 36px;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .qty-control button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #4db8ff;
+      background: #081120;
+      color: #4db8ff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-control button:hover { background: #4db8ff; color: #0a1628; }
+    .qty-control button:active { transform: scale(0.92); }
+
+    .qty-control input {
+      width: 44px;
+      text-align: center;
+      border: 1px solid #142a4a;
+      background: #081120;
+      color: #e6eef8;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    .qty-control input:focus { border-color: #4db8ff; }
+
+    .add-btn {
+      margin-top: 4px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4db8ff;
+      color: #0a1628;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .add-btn:hover { background: #7cc7ff; }
+    .add-btn:active { transform: scale(0.97); }
+
+    /* Панель корзины */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 200;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .cart-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 380px;
+      max-width: 92vw;
+      height: 100%;
+      background: #0d1f3c;
+      border-left: 1px solid #1c3a66;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.6);
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      z-index: 201;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-panel.open { transform: translateX(0); }
+
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid #1c3a66;
+    }
+    .cart-head h2 { font-size: 18px; color: #7cc7ff; }
+    .cart-close {
+      background: none;
+      border: none;
+      color: #7cc7ff;
+      font-size: 26px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .cart-close:hover { color: #4db8ff; }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-empty {
+      color: #6a86a8;
+      text-align: center;
+      margin-top: 40px;
+      font-size: 15px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: #081120;
+      border: 1px solid #142a4a;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .cart-item img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #122646;
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-name {
+      font-size: 12px;
+      color: #c9d9ec;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .cart-item-price { font-size: 13px; color: #4db8ff; font-weight: 700; }
+    .cart-item-qty { font-size: 12px; color: #8aa5c4; margin-top: 2px; }
+
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: #7a4a5a;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0 4px;
+    }
+    .cart-item-remove:hover { color: #ff5c7a; }
+
+    .cart-foot {
+      padding: 16px 18px;
+      border-top: 1px solid #1c3a66;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .cart-total b { color: #4db8ff; }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #4db8ff;
+      color: #0a1628;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .checkout-btn:hover { background: #7cc7ff; }
+    .checkout-btn:disabled {
+      background: #1c3a66;
+      color: #5a7392;
+      cursor: not-allowed;
+    }
+
+    /* Уведомление */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #4db8ff;
+      color: #0a1628;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+      box-shadow: 0 6px 20px rgba(77,184,255,0.4);
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .products {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 12px;
+      }
+      .card img { height: 150px; }
+      .logo { font-size: 16px; letter-spacing: 1px; }
+      header input { font-size: 13px; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TEIMUR<span>TEX</span></div>
+  <input type="text" id="search" placeholder="Поиск скатерти...">
+  <button class="cart-icon" id="cartBtn" title="Корзина">
+    🛒
+    <span class="cart-count" id="cartCount">0</span>
+  </button>
+</header>
+
+<div class="products" id="products"></div>
+
+<!-- Панель корзины -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-panel" id="cartPanel" aria-hidden="true">
+  <div class="cart-head">
+    <h2>Корзина — TEIMURTEX</h2>
+    <button class="cart-close" id="cartClose" aria-label="Закрыть">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="cart-total">Итого: <b id="cartTotal">0 ₽</b></div>
+    <button class="checkout-btn" id="checkoutBtn" disabled>Оформить заказ</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast">Добавлено в корзину</div>
+
+<script>
+  const productsData = [
+    { id: 1, name: 'Скатерть льняная «Классика» 140×180 см', price: 1290, oldPrice: 1890,
+      img: 'https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=400&q=80' },
+    { id: 2, name: 'Скатерть кружевная «Розалия» 160×220 см', price: 2450, oldPrice: 3200,
+      img: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=400&q=80' },
+    { id: 3, name: 'Скатерть ПВХ «Мрамор» 120×160 см', price: 990, oldPrice: 1490,
+      img: 'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=400&q=80' },
+    { id: 4, name: 'Скатерть хлопковая «Прованс» 150×200 см', price: 1750, oldPrice: null,
+      img: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&q=80' },
+    { id: 5, name: 'Скатерть праздничная «Золото» 180×250 см', price: 3200, oldPrice: 4100,
+      img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&q=80' },
+    { id: 6, name: 'Скатерть детская «Зверята» 110×140 см', price: 790, oldPrice: 1190,
+      img: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?w=400&q=80' },
+    { id: 7, name: 'Скатерть сатиновая «Изумруд» 160×240 см', price: 2100, oldPrice: 2800,
+      img: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=400&q=80' },
+    { id: 8, name: 'Скатерть с вышивкой «Флора» 140×200 см', price: 2650, oldPrice: null,
+      img: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=400&q=80' }
+  ];
+
+  const productsContainer = document.getElementById('products');
+  const cartCountEl = document.getElementById('cartCount');
+  const toastEl = document.getElementById('toast');
+  const searchInput = document.getElementById('search');
+
+  const cartBtn = document.getElementById('cartBtn');
+  const cartPanel = document.getElementById('cartPanel');
+  const cartOverlay = document.getElementById('cartOverlay');
+  const cartClose = document.getElementById('cartClose');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  let cart = [];
+  let toastTimer = null;
+
+  function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function renderCart() {
+    const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+    cartCountEl.textContent = totalQty;
+
+    cartItemsEl.innerHTML = '';
+    if (cart.length === 0) {
+      cartItemsEl.innerHTML = '<div class="cart-empty">Корзина пуста</div>';
+      cartTotalEl.textContent = '0 ₽';
+      checkoutBtn.disabled = true;
+      return;
+    }
+
+    let totalSum = 0;
+    cart.forEach(item => {
+      const p = productsData.find(x => x.id === item.id);
+      if (!p) return;
+      totalSum += p.price * item.qty;
+
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.innerHTML = `
+        <img src="${p.img}" alt="${p.name}"
+             onerror="this.src='https://via.placeholder.com/100x100/081120/4db8ff?text=—'">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${p.name}</div>
+          <div class="cart-item-price">${(p.price * item.qty).toLocaleString('ru-RU')} ₽</div>
+          <div class="cart-item-qty">${item.qty} шт. × ${p.price.toLocaleString('ru-RU')} ₽</div>
+        </div>
+        <button class="cart-item-remove" data-id="${p.id}" title="Удалить">×</button>
+      `;
+      row.querySelector('.cart-item-remove').addEventListener('click', () => {
+        cart = cart.filter(i => i.id !== p.id);
+        renderCart();
+      });
+      cartItemsEl.appendChild(row);
+    });
+
+    cartTotalEl.textContent = totalSum.toLocaleString('ru-RU') + ' ₽';
+    checkoutBtn.disabled = false;
+  }
+
+  function addToCart(id, qty) {
+    const existing = cart.find(i => i.id === id);
+    if (existing) {
+      existing.qty = Math.min(99, existing.qty + qty);
+    } else {
+      cart.push({ id, qty });
+    }
+    renderCart();
+  }
+
+  function openCart() {
+    cartPanel.classList.add('open');
+    cartOverlay.classList.add('open');
+    cartPanel.setAttribute('aria-hidden', 'false');
+  }
+  function closeCart() {
+    cartPanel.classList.remove('open');
+    cartOverlay.classList.remove('open');
+    cartPanel.setAttribute('aria-hidden', 'true');
+  }
+
+  cartBtn.addEventListener('click', openCart);
+  cartClose.addEventListener('click', closeCart);
+  cartOverlay.addEventListener('click', closeCart);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeCart();
+  });
+
+  checkoutBtn.addEventListener('click', () => {
+    if (cart.length === 0) return;
+    showToast('Заказ оформлен в TEIMURTEX! Спасибо 🎉');
+    cart = [];
+    renderCart();
+    closeCart();
+  });
+
+  function renderProducts(list) {
+    productsContainer.innerHTML = '';
+    list.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.name}" loading="lazy"
+             onerror="this.src='https://via.placeholder.com/400x400/081120/4db8ff?text=TEIMURTEX'">
+        <div class="card-body">
+          <div class="name">${p.name}</div>
+          <div class="price">
+            ${p.price.toLocaleString('ru-RU')} ₽
+            ${p.oldPrice ? `<small>${p.oldPrice.toLocaleString('ru-RU')} ₽</small>` : ''}
+          </div>
+          <div class="qty-control">
+            <button class="minus" aria-label="Уменьшить">−</button>
+            <input type="number" value="1" min="1" max="99" aria-label="Количество">
+            <button class="plus" aria-label="Увеличить">+</button>
+          </div>
+          <button class="add-btn">В корзину</button>
+        </div>
+      `;
+
+      const input = card.querySelector('input');
+      card.querySelector('.minus').addEventListener('click', () => {
+        let v = parseInt(input.value) || 1;
+        if (v > 1) input.value = v - 1;
+      });
+      card.querySelector('.plus').addEventListener('click', () => {
+        let v = parseInt(input.value) || 1;
+        if (v < 99) input.value = v + 1;
+      });
+      input.addEventListener('change', () => {
+        let v = parseInt(input.value);
+        if (isNaN(v) || v < 1) input.value = 1;
+        if (v > 99) input.value = 99;
+      });
+      card.querySelector('.add-btn').addEventListener('click', () => {
+        const qty = parseInt(input.value) || 1;
+        addToCart(p.id, qty);
+        showToast(`«${p.name.split(' ').slice(0, 3).join(' ')}…» × ${qty} в корзине`);
+      });
+
+      productsContainer.appendChild(card);
+    });
+  }
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    renderProducts(productsData.filter(p => p.name.toLowerCase().includes(q)));
+  });
+
+  renderProducts(productsData);
+  renderCart();
+</script>
+
+</body>
+</html>
